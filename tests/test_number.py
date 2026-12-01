@@ -377,3 +377,17 @@ def test_clamp(test_args: list[typing.Any], expected: str) -> None:
 )
 def test_metric(test_args: list[typing.Any], expected: str) -> None:
     assert humanize.metric(*test_args) == expected
+
+@pytest.mark.parametrize(
+    "value, unit, precision, expected",
+    [
+        (0, "V", 3, "0.00 V"),
+        (1e35, "m", 3, "1.00 x 10\u00b3\u2075m"),
+        (1e-35, "m", 3, "1.00 x 10\u207b\u00b3\u2075m"),
+        (999.9, "V", 3, "1.00 kV"),
+        (45, "\u00b0", 3, "45.0\u00b0"),
+        (math.nan, "V", 3, "NaN"),
+    ],
+)
+def test_metric_edge_cases(value: float, unit: str, precision: int, expected: str) -> None:
+    assert humanize.metric(value, unit=unit, precision=precision) == expected
